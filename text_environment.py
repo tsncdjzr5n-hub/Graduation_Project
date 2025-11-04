@@ -38,9 +38,9 @@ def check_required_packages():
     success = True
     for package in required_packages:
         if package in installed_packages:
-            print(f"✅ {package} 已安装")
+            print(f"√ {package} 已安装")
         else:
-            print(f"❌ {package} 未安装")
+            print(f"× {package} 未安装")
             success = False
     
     return success

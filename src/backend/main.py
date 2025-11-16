@@ -82,19 +82,43 @@ async def root():
 @app.post("/api/login")
 async def login(request: LoginRequest):
     """用户登录"""
-    user = verify_login(request.username, request.password)
-    if user:
-        session_token = create_session(request.username)
-        return {
-            "success": True,
-            "session_token": session_token,
-            "user": {
-                "username": user["username"],
-                "role": user["role"]
+    logger.info(f"登录请求: username={request.username}")
+    try:
+        user = verify_login(request.username, request.password)
+        if user:
+            logger.info(f"登录成功: {request.username}, role={user['role']}")
+            session_token = create_session(request.username)
+            return {
+                "success": True,
+                "session_token": session_token,
+                "user": {
+                    "username": user["username"],
+                    "role": user["role"]
+                }
             }
-        }
-    else:
-        raise HTTPException(status_code=401, detail="用户名或密码错误")
+        else:
+            logger.warning(f"登录失败: 用户名或密码错误 (username={request.username})")
+            # 返回JSON格式的错误响应，而不是抛出HTTPException
+            from fastapi.responses import JSONResponse
+            return JSONResponse(
+                status_code=401,
+                content={
+                    "success": False,
+                    "detail": "用户名或密码错误",
+                    "message": "用户名或密码错误"
+                }
+            )
+    except Exception as e:
+        logger.error(f"登录过程出错: {e}", exc_info=True)
+        from fastapi.responses import JSONResponse
+        return JSONResponse(
+            status_code=500,
+            content={
+                "success": False,
+                "detail": f"登录失败: {str(e)}",
+                "message": "服务器错误，请稍后重试"
+            }
+        )
 
 
 class LogoutRequest(BaseModel):

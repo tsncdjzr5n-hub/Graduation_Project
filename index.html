@@ -530,31 +530,53 @@
             
             try {
                 errorMsg.style.display = 'none';
+                
+                console.log('开始登录请求...', { username, password: '***' });
+                
                 const response = await fetch('/api/login', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({ username, password })
+                }).catch(err => {
+                    console.error('网络请求失败:', err);
+                    errorMsg.textContent = '无法连接到服务器，请检查后端服务是否运行';
+                    errorMsg.style.display = 'block';
+                    throw err;
                 });
                 
                 console.log('登录响应状态:', response.status);
+                console.log('响应头:', Object.fromEntries(response.headers.entries()));
                 
                 // 解析响应
                 let data;
+                const contentType = response.headers.get('content-type');
+                console.log('响应Content-Type:', contentType);
+                
                 try {
-                    data = await response.json();
+                    if (contentType && contentType.includes('application/json')) {
+                        data = await response.json();
+                    } else {
+                        // 如果不是JSON，读取文本
+                        const text = await response.text();
+                        console.error('响应不是JSON:', text);
+                        errorMsg.textContent = '服务器返回格式错误: ' + text.substring(0, 100);
+                        errorMsg.style.display = 'block';
+                        return;
+                    }
                 } catch (parseError) {
-                    // 如果不是JSON，读取文本
-                    const text = await response.text();
-                    console.error('响应不是JSON:', text);
-                    errorMsg.textContent = '服务器返回格式错误: ' + text;
+                    const text = await response.text().catch(() => '无法读取响应');
+                    console.error('解析JSON失败:', parseError, '响应内容:', text);
+                    errorMsg.textContent = '服务器返回格式错误';
                     errorMsg.style.display = 'block';
                     return;
                 }
                 
-                if (response.ok && data.success) {
-                    // 登录成功
+                console.log('解析后的数据:', data);
+                
+                if (data.success) {
+                    // 登录成功（无论HTTP状态码如何，只要success=true）
                     sessionToken = data.session_token;
                     localStorage.setItem('session_token', sessionToken);
                     console.log('登录成功，用户:', data.user);
@@ -569,10 +591,11 @@
                 }
             } catch (error) {
                 console.error('登录请求失败:', error);
-                if (error.name === 'TypeError' && error.message.includes('fetch')) {
-                    errorMsg.textContent = '无法连接到服务器，请检查后端服务是否运行';
+                console.error('错误堆栈:', error.stack);
+                if (error.name === 'TypeError' && (error.message.includes('fetch') || error.message.includes('Failed to fetch'))) {
+                    errorMsg.textContent = '无法连接到服务器，请检查后端服务是否运行（确认 uvicorn 正在运行）';
                 } else {
-                    errorMsg.textContent = '登录失败: ' + error.message;
+                    errorMsg.textContent = '登录失败: ' + (error.message || String(error));
                 }
                 errorMsg.style.display = 'block';
             }
@@ -610,39 +633,62 @@
             
             try {
                 cy = cytoscape({
-                container: document.getElementById('cy'),
-                elements: [],
-                style: [
-                    {
-                        selector: 'node',
-                        style: {
-                            'background-color': '#fff',
-                            'label': 'data(label)',
-                            'width': 50,
-                            'height': 50,
-                            'font-size': '12px',
-                            'color': '#0a0a0a',
-                            'text-valign': 'center',
-                            'text-halign': 'center',
-                            'border-width': 2,
-                            'border-color': '#666'
+                    container: document.getElementById('cy'),
+                    elements: [],
+                    style: [
+                        {
+                            selector: 'node',
+                            style: {
+                                'background-color': '#fff',
+                                'label': 'data(label)',
+                                'width': 50,
+                                'height': 50,
+                                'font-size': '12px',
+                                'color': '#0a0a0a',
+                                'text-valign': 'center',
+                                'text-halign': 'center',
+                                'border-width': 2,
+                                'border-color': '#666'
+                            }
+                        },
+                        {
+                            selector: 'edge',
+                            style: {
+                                'width': 2,
+                                'line-color': '#666',
+                                'target-arrow-color': '#666',
+                                'target-arrow-shape': 'triangle',
+                                'curve-style': 'bezier',
+                                'label': 'data(label)',
+                                'font-size': '10px',
+                                'color': '#999'
+                            }
                         }
-                    },
-                    {
-                        selector: 'edge',
-                        style: {
-                            'width': 2,
-                            'line-color': '#666',
-                            'target-arrow-color': '#666',
-                            'target-arrow-shape': 'triangle',
-                            'curve-style': 'bezier',
-                            'label': 'data(label)',
-                            'font-size': '10px',
-                            'color': '#999'
-                        }
+                    ],
+                    layout: {
+                        name: 'cose',
+                        idealEdgeLength: 100,
+                        nodeOverlap: 20,
+                        refresh: 20,
+                        fit: true,
+                        padding: 30,
+                        randomize: false,
+                        componentSpacing: 100,
+                        nodeRepulsion: 400000,
+                        edgeElasticity: 100,
+                        nestingFactor: 5,
+                        gravity: 80,
+                        numIter: 1000,
+                        initialTemp: 200,
+                        coolingFactor: 0.95,
+                        minTemp: 1.0
                     }
-                ]
-            });
+                });
+            } catch (error) {
+                console.error('初始化图谱失败:', error);
+                document.getElementById('cy').innerHTML = 
+                    '<div class="loading">图谱初始化失败: ' + error.message + '</div>';
+            }
         }
         
         // 加载图谱数据

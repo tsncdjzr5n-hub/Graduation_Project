@@ -2,7 +2,7 @@
     "python.defaultInterpreterPath": "./venv/bin/python",
     "python.terminal.activateEnvironment": true,
     "python.terminal.executeInFileDir": true,
-    "python.languageServer": "Pylance",
+    "python.languageServer": "None",
     "python.analysis.autoImportCompletions": true,
     "python.analysis.typeCheckingMode": "basic",
     "[python]": {

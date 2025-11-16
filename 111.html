@@ -269,6 +269,7 @@
                 <button class="btn" id="layout2">圆形布局</button>
                 <button class="btn" id="layout3">力导向布局</button>
                 <button class="btn" id="reset">重置视图</button>
+                <button class="btn" id="refresh">刷新数据</button>
             </div>
         </div>
         
@@ -319,30 +320,10 @@
                 return;
             }
             
-            // 初始化图数据库可视化
-            const cy = cytoscape({
+            // 初始化图数据库可视化容器
+            let cy = cytoscape({
                 container: document.getElementById('cy'),
-                elements: [
-                    // 节点数据
-                    { data: { id: 'a', label: '人工智能' } },
-                    { data: { id: 'b', label: '机器学习' } },
-                    { data: { id: 'c', label: '深度学习' } },
-                    { data: { id: 'd', label: '神经网络' } },
-                    { data: { id: 'e', label: '自然语言处理' } },
-                    { data: { id: 'f', label: '计算机视觉' } },
-                    { data: { id: 'g', label: '数据挖掘' } },
-                    { data: { id: 'h', label: '算法' } },
-                    
-                    // 边数据
-                    { data: { id: 'ab', source: 'a', target: 'b', label: '包含' } },
-                    { data: { id: 'ac', source: 'a', target: 'c', label: '包含' } },
-                    { data: { id: 'bc', source: 'b', target: 'c', label: '包含' } },
-                    { data: { id: 'cd', source: 'c', target: 'd', label: '包含' } },
-                    { data: { id: 'ae', source: 'a', target: 'e', label: '包含' } },
-                    { data: { id: 'af', source: 'a', target: 'f', label: '包含' } },
-                    { data: { id: 'ag', source: 'a', target: 'g', label: '包含' } },
-                    { data: { id: 'bh', source: 'b', target: 'h', label: '包含' } }
-                ],
+                elements: [], // 初始为空，将从 API 加载
                 style: [
                     {
                         selector: 'node',
@@ -394,6 +375,144 @@
                 }
             });
             
+            // 从后端 API 加载图谱数据
+            async function loadGraphData() {
+                try {
+                    console.log('正在从后端加载图谱数据...');
+                    const response = await fetch('/api/graph?limit=200');
+                    const result = await response.json();
+                    
+                    if (result.success && result.data) {
+                        const graphData = result.data;
+                        console.log(`加载了 ${graphData.nodes.length} 个节点和 ${graphData.edges.length} 个关系`);
+                        
+                        // 转换数据格式为 Cytoscape.js 格式
+                        const elements = [];
+                        
+                        // 添加节点
+                        graphData.nodes.forEach(node => {
+                            elements.push({
+                                data: {
+                                    id: node.id,
+                                    label: node.displayLabel || node.label,
+                                    type: node.label,
+                                    ...node.properties
+                                }
+                            });
+                        });
+                        
+                        // 添加边
+                        graphData.edges.forEach((edge, index) => {
+                            elements.push({
+                                data: {
+                                    id: `edge_${index}`,
+                                    source: edge.source,
+                                    target: edge.target,
+                                    label: edge.label || edge.type,
+                                    type: edge.type,
+                                    ...edge.properties
+                                }
+                            });
+                        });
+                        
+                        // 更新图谱
+                        cy.elements().remove();
+                        cy.add(elements);
+                        cy.layout({ name: 'cose' }).run();
+                        
+                        // 更新图表统计信息
+                        updateChartStats(graphData);
+                        
+                        console.log('图谱数据加载完成！');
+                    } else {
+                        console.error('加载图谱数据失败:', result);
+                        // 如果加载失败，使用默认数据
+                        loadDefaultData();
+                    }
+                } catch (error) {
+                    console.error('加载图谱数据出错:', error);
+                    // 如果 API 调用失败，使用默认数据
+                    loadDefaultData();
+                }
+            }
+            
+            // 加载默认数据（备用）
+            function loadDefaultData() {
+                console.log('使用默认数据');
+                const defaultElements = [
+                    { data: { id: 'a', label: '人工智能' } },
+                    { data: { id: 'b', label: '机器学习' } },
+                    { data: { id: 'c', label: '深度学习' } },
+                    { data: { id: 'd', label: '神经网络' } },
+                    { data: { id: 'ab', source: 'a', target: 'b', label: '包含' } },
+                    { data: { id: 'ac', source: 'a', target: 'c', label: '包含' } },
+                    { data: { id: 'bc', source: 'b', target: 'c', label: '包含' } }
+                ];
+                cy.elements().remove();
+                cy.add(defaultElements);
+                cy.layout({ name: 'cose' }).run();
+            }
+            
+            // 更新图表统计信息
+            async function updateChartStats(graphData) {
+                try {
+                    const statsResponse = await fetch('/api/stats');
+                    const statsResult = await statsResponse.json();
+                    
+                    if (statsResult.success && statsResult.stats) {
+                        const stats = statsResult.stats;
+                        // 可以根据统计信息更新右侧的 ECharts 图表
+                        updateStatsChart(stats);
+                    }
+                } catch (error) {
+                    console.error('获取统计信息失败:', error);
+                }
+            }
+            
+            // 更新统计图表
+            function updateStatsChart(stats) {
+                const option = {
+                    title: {
+                        text: 'Neo4j 图谱统计',
+                        left: 'center',
+                        textStyle: { color: '#e0e0e0' }
+                    },
+                    tooltip: { trigger: 'item' },
+                    legend: {
+                        orient: 'vertical',
+                        left: 'left',
+                        textStyle: { color: '#e0e0e0' }
+                    },
+                    series: [{
+                        name: '统计',
+                        type: 'pie',
+                        radius: '50%',
+                        data: [
+                            { value: stats.nodes_count, name: '节点数' },
+                            { value: stats.relationships_count, name: '关系数' }
+                        ],
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        },
+                        label: { color: '#e0e0e0' }
+                    }]
+                };
+                myChart.setOption(option);
+            }
+            
+            // 加载图谱数据
+            loadGraphData();
+            
+            // 添加刷新按钮功能
+            document.getElementById('reset').addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                loadGraphData();
+            });
+            
             // 布局控制
             document.getElementById('layout1').addEventListener('click', function() {
                 cy.layout({ name: 'dagre' }).run();
@@ -410,6 +529,10 @@
             document.getElementById('reset').addEventListener('click', function() {
                 cy.fit();
                 cy.center();
+            });
+            
+            document.getElementById('refresh').addEventListener('click', function() {
+                loadGraphData();
             });
             
             // 初始化ECharts图表

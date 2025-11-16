@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识图谱可视化系统</title>
+    <!-- 引入ECharts - 使用多个CDN源作为备用 -->
+    <script src="https://unpkg.com/echarts@5.4.3/dist/echarts.min.js" 
+            onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js';"></script>
+    <!-- 引入Cytoscape.js - 使用多个CDN源作为备用 -->
+    <script src="https://unpkg.com/cytoscape@3.26.0/dist/cytoscape.min.js"
+            onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/cytoscape/3.26.0/cytoscape.min.js';"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: #0a0a0a;
+            color: #e5e5e5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* 登录界面 */
+        #login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        
+        #login-container.hidden {
+            display: none;
+        }
+        
+        .login-box {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 40px;
+            width: 400px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+        
+        .login-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .login-form input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #e5e5e5;
+            font-size: 14px;
+            margin-bottom: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .login-form input:focus {
+            border-color: #666;
+        }
+        
+        .login-form button {
+            width: 100%;
+            padding: 12px;
+            background: #fff;
+            color: #0a0a0a;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .login-form button:hover {
+            background: #e5e5e5;
+        }
+        
+        .error-message {
+            color: #ff4444;
+            font-size: 12px;
+            margin-top: 8px;
+            display: none;
+        }
+        
+        /* 顶部导航栏 */
+        .header {
+            background: #1a1a1a;
+            border-bottom: 1px solid #333;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .user-name {
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .logout-btn {
+            padding: 8px 16px;
+            background: #333;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #e5e5e5;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #444;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            overflow: hidden;
+        }
+        
+        /* 两个数据窗口平铺 */
+        .data-window {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+        
+        .window-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .window-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .control-btn {
+            padding: 6px 12px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #999;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .control-btn:hover {
+            background: #222;
+            color: #e5e5e5;
+            border-color: #444;
+        }
+        
+        .window-body {
+            flex: 1;
+            background: #0a0a0a;
+            border: 1px solid #222;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        #cy {
+            width: 100%;
+            height: 100%;
+        }
+        
+        #chart-container {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* 问答窗口（下方长条形） */
+        .chat-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1a1a1a;
+            border-top: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            max-height: 40vh;
+            z-index: 1000;
+        }
+        
+        .chat-header {
+            padding: 12px 24px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .chat-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .chat-toggle {
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+        
+        .chat-toggle:hover {
+            color: #fff;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        
+        .message.user {
+            align-self: flex-end;
+            background: #fff;
+            color: #0a0a0a;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.bot {
+            align-self: flex-start;
+            background: #2a2a2a;
+            color: #e5e5e5;
+            border: 1px solid #333;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .chat-input-area {
+            padding: 16px 24px;
+            border-top: 1px solid #333;
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 24px;
+            color: #e5e5e5;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .chat-input:focus {
+            border-color: #666;
+        }
+        
+        .send-btn {
+            padding: 12px 24px;
+            background: #fff;
+            color: #0a0a0a;
+            border: none;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .send-btn:hover {
+            background: #e5e5e5;
+        }
+        
+        .chat-container.collapsed {
+            max-height: 50px;
+            overflow: hidden;
+        }
+        
+        .chat-container.collapsed .chat-messages,
+        .chat-container.collapsed .chat-input-area {
+            display: none;
+        }
+        
+        /* 加载状态 */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #444;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录界面 -->
+    <div id="login-container">
+        <div class="login-box">
+            <div class="login-title">登录</div>
+            <form class="login-form" id="login-form">
+                <input type="text" id="username" placeholder="用户名" required>
+                <input type="password" id="password" placeholder="密码" required>
+                <div class="error-message" id="error-message"></div>
+                <button type="submit">登录</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 主界面 -->
+    <div id="main-app" style="display: none; height: 100vh; flex-direction: column;">
+        <!-- 顶部导航栏 -->
+        <div class="header">
+            <h1>知识图谱可视化系统</h1>
+            <div class="user-info">
+                <span class="user-name" id="user-name"></span>
+                <button class="logout-btn" id="logout-btn">退出</button>
+            </div>
+        </div>
+        
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 左侧：图谱窗口 -->
+            <div class="data-window">
+                <div class="window-header">
+                    <div class="window-title">知识图谱</div>
+                    <div class="window-controls">
+                        <button class="control-btn" id="layout-btn">布局</button>
+                        <button class="control-btn" id="refresh-graph-btn">刷新</button>
+                    </div>
+                </div>
+                <div class="window-body">
+                    <div id="cy"></div>
+                </div>
+            </div>
+            
+            <!-- 右侧：图表窗口 -->
+            <div class="data-window">
+                <div class="window-header">
+                    <div class="window-title">数据统计</div>
+                    <div class="window-controls">
+                        <button class="control-btn" id="refresh-chart-btn">刷新</button>
+                    </div>
+                </div>
+                <div class="window-body">
+                    <div id="chart-container"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 问答窗口（下方长条形） -->
+        <div class="chat-container" id="chat-container">
+            <div class="chat-header">
+                <div class="chat-title">智能问答</div>
+                <button class="chat-toggle" id="chat-toggle">−</button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">您好！我是您的智能问答助手。我可以帮助您分析知识图谱数据。请问有什么可以帮您的？</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chat-input" placeholder="输入您的问题...">
+                <button class="send-btn" id="send-btn">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let sessionToken = localStorage.getItem('session_token');
+        let cy = null;
+        let chart = null;
+        let currentLayout = 'cose';
+        
+        // 检查登录状态
+        async function checkLogin() {
+            if (!sessionToken) {
+                console.log('没有session token，显示登录界面');
+                showLogin();
+                return false;
+            }
+            
+            try {
+                const response = await fetch('/api/me', {
+                    method: 'GET',
+                    headers: {
+                        'X-Session-Token': sessionToken || ''
+                    }
+                });
+                
+                console.log('检查登录状态，响应:', response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        console.log('会话有效，用户:', data.user);
+                        showMainApp(data.user);
+                        return true;
+                    }
+                } else {
+                    // 会话无效，清除token
+                    console.log('会话无效，清除token');
+                    sessionToken = null;
+                    localStorage.removeItem('session_token');
+                }
+            } catch (error) {
+                console.error('检查登录状态失败:', error);
+                // 网络错误，清除token
+                sessionToken = null;
+                localStorage.removeItem('session_token');
+            }
+            
+            showLogin();
+            return false;
+        }
+        
+        // 显示登录界面
+        function showLogin() {
+            document.getElementById('login-container').classList.remove('hidden');
+            document.getElementById('main-app').style.display = 'none';
+        }
+        
+        // 显示主界面
+        function showMainApp(user) {
+            document.getElementById('login-container').classList.add('hidden');
+            document.getElementById('main-app').style.display = 'flex';
+            document.getElementById('user-name').textContent = user.username + (user.role === 'admin' ? ' (管理员)' : '');
+            
+            // 延迟初始化，确保DOM完全渲染
+            setTimeout(() => {
+                // 初始化图表和数据
+                initChart();
+                initGraph();
+                loadGraphData();
+            }, 200);
+        }
+        
+        // 登录
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-message');
+            
+            try {
+                errorMsg.style.display = 'none';
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                console.log('登录响应状态:', response.status);
+                
+                // 解析响应
+                let data;
+                try {
+                    data = await response.json();
+                } catch (parseError) {
+                    // 如果不是JSON，读取文本
+                    const text = await response.text();
+                    console.error('响应不是JSON:', text);
+                    errorMsg.textContent = '服务器返回格式错误: ' + text;
+                    errorMsg.style.display = 'block';
+                    return;
+                }
+                
+                if (response.ok && data.success) {
+                    // 登录成功
+                    sessionToken = data.session_token;
+                    localStorage.setItem('session_token', sessionToken);
+                    console.log('登录成功，用户:', data.user);
+                    showMainApp(data.user);
+                    errorMsg.style.display = 'none';
+                } else {
+                    // 登录失败
+                    const errorDetail = data.detail || data.message || '用户名或密码错误';
+                    console.error('登录失败:', errorDetail);
+                    errorMsg.textContent = errorDetail;
+                    errorMsg.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('登录请求失败:', error);
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    errorMsg.textContent = '无法连接到服务器，请检查后端服务是否运行';
+                } else {
+                    errorMsg.textContent = '登录失败: ' + error.message;
+                }
+                errorMsg.style.display = 'block';
+            }
+        });
+        
+        // 登出
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            if (sessionToken) {
+                try {
+                    await fetch('/api/logout', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ session_token: sessionToken })
+                    });
+                } catch (error) {
+                    console.error('登出失败:', error);
+                }
+            }
+            sessionToken = null;
+            localStorage.removeItem('session_token');
+            showLogin();
+        });
+        
+        // 初始化图谱
+        function initGraph() {
+            // 检查 cytoscape 是否已加载
+            if (typeof cytoscape === 'undefined') {
+                console.error('Cytoscape 库未加载');
+                document.getElementById('cy').innerHTML = 
+                    '<div class="loading">图谱库加载失败，请检查网络连接</div>';
+                return;
+            }
+            
+            try {
+                cy = cytoscape({
+                container: document.getElementById('cy'),
+                elements: [],
+                style: [
+                    {
+                        selector: 'node',
+                        style: {
+                            'background-color': '#fff',
+                            'label': 'data(label)',
+                            'width': 50,
+                            'height': 50,
+                            'font-size': '12px',
+                            'color': '#0a0a0a',
+                            'text-valign': 'center',
+                            'text-halign': 'center',
+                            'border-width': 2,
+                            'border-color': '#666'
+                        }
+                    },
+                    {
+                        selector: 'edge',
+                        style: {
+                            'width': 2,
+                            'line-color': '#666',
+                            'target-arrow-color': '#666',
+                            'target-arrow-shape': 'triangle',
+                            'curve-style': 'bezier',
+                            'label': 'data(label)',
+                            'font-size': '10px',
+                            'color': '#999'
+                        }
+                    }
+                ]
+            });
+        }
+        
+        // 加载图谱数据
+        async function loadGraphData() {
+            console.log('开始加载图谱数据...');
+            try {
+                const response = await fetch('/api/graph?limit=500');
+                console.log('API响应状态:', response.status);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('API请求失败:', response.status, errorText);
+                    alert('无法加载数据: ' + errorText);
+                    return;
+                }
+                
+                const result = await response.json();
+                console.log('API返回结果:', result);
+                
+                if (result.success && result.data) {
+                    const graphData = result.data;
+                    console.log(`加载了 ${graphData.nodes.length} 个节点和 ${graphData.edges.length} 个关系`);
+                    console.log('节点数据示例:', graphData.nodes.slice(0, 3));
+                    console.log('边数据示例:', graphData.edges.slice(0, 3));
+                    
+                    if (graphData.nodes.length === 0 && graphData.edges.length === 0) {
+                        console.warn('数据库中没有数据，请先导入数据');
+                        alert('数据库中没有数据，请先导入 Excel 数据到 Neo4j');
+                        return;
+                    }
+                    
+                    const elements = [];
+                    
+                    // 添加节点
+                    graphData.nodes.forEach(node => {
+                        const nodeId = String(node.id);
+                        const nodeLabel = node.displayLabel || node.label || String(node.id) || '节点';
+                        
+                        elements.push({
+                            data: {
+                                id: nodeId,
+                                label: nodeLabel,
+                                ...(node.properties || {})
+                            }
+                        });
+                    });
+                    
+                    // 添加边（只添加源节点和目标节点都存在的边）
+                    const nodeIds = new Set(graphData.nodes.map(n => String(n.id)));
+                    let edgeCount = 0;
+                    
+                    graphData.edges.forEach((edge, index) => {
+                        const sourceId = String(edge.source);
+                        const targetId = String(edge.target);
+                        
+                        if (nodeIds.has(sourceId) && nodeIds.has(targetId)) {
+                            elements.push({
+                                data: {
+                                    id: `edge_${index}`,
+                                    source: sourceId,
+                                    target: targetId,
+                                    label: edge.label || edge.type || '关系'
+                                }
+                            });
+                            edgeCount++;
+                        }
+                    });
+                    
+                    console.log(`准备添加 ${elements.length - edgeCount} 个节点和 ${edgeCount} 个边`);
+                    
+                    cy.elements().remove();
+                    if (elements.length > 0) {
+                        cy.add(elements);
+                        cy.layout({ name: currentLayout }).run();
+                        console.log('图谱数据加载完成！');
+                    } else {
+                        console.warn('没有有效的数据元素');
+                        alert('数据格式错误，请检查导入的数据');
+                    }
+                } else {
+                    console.error('API返回格式错误:', result);
+                    alert('数据格式错误: ' + JSON.stringify(result));
+                }
+            } catch (error) {
+                console.error('加载图谱数据失败:', error);
+                console.error('错误详情:', error.stack);
+                alert('加载数据失败: ' + error.message + '\n请检查：\n1. 后端服务是否运行\n2. Neo4j 是否已启动\n3. 浏览器控制台查看详细错误');
+            }
+        }
+        
+        // 初始化图表
+        function initChart() {
+            // 检查 echarts 是否已加载
+            if (typeof echarts === 'undefined') {
+                console.error('ECharts 库未加载，尝试使用备用方案...');
+                // 尝试加载备用 CDN
+                const script = document.createElement('script');
+                script.src = 'https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js';
+                script.onload = () => {
+                    console.log('ECharts 备用CDN加载成功');
+                    chart = echarts.init(document.getElementById('chart-container'));
+                    loadChartData();
+                };
+                script.onerror = () => {
+                    console.error('所有 ECharts CDN 都加载失败');
+                    document.getElementById('chart-container').innerHTML = 
+                        '<div class="loading">图表库加载失败，请检查网络连接</div>';
+                };
+                document.head.appendChild(script);
+                return;
+            }
+            
+            try {
+                chart = echarts.init(document.getElementById('chart-container'));
+                // 加载统计信息
+                loadChartData();
+            } catch (error) {
+                console.error('初始化图表失败:', error);
+                document.getElementById('chart-container').innerHTML = 
+                    '<div class="loading">图表初始化失败</div>';
+            }
+        }
+        
+        // 加载图表数据
+        async function loadChartData() {
+            try {
+                const response = await fetch('/api/stats');
+                if (!response.ok) {
+                    console.error('获取统计信息失败:', response.status);
+                    return;
+                }
+                
+                const result = await response.json();
+                console.log('统计信息:', result);
+                
+                if (result.success && result.stats) {
+                    const stats = result.stats;
+                    console.log(`节点数: ${stats.nodes_count}, 关系数: ${stats.relationships_count}`);
+                    
+                    const option = {
+                        backgroundColor: 'transparent',
+                        textStyle: {
+                            color: '#e5e5e5'
+                        },
+                        tooltip: {
+                            trigger: 'item',
+                            formatter: '{a} <br/>{b}: {c} ({d}%)'
+                        },
+                        legend: {
+                            orient: 'vertical',
+                            left: 'left',
+                            textStyle: {
+                                color: '#999'
+                            }
+                        },
+                        series: [
+                            {
+                                name: '统计',
+                                type: 'pie',
+                                radius: '60%',
+                                data: [
+                                    { value: stats.nodes_count || 0, name: `节点数 (${stats.nodes_count || 0})` },
+                                    { value: stats.relationships_count || 0, name: `关系数 (${stats.relationships_count || 0})` }
+                                ],
+                                itemStyle: {
+                                    color: function(params) {
+                                        const colors = ['#fff', '#999'];
+                                        return colors[params.dataIndex] || '#666';
+                                    }
+                                },
+                                label: {
+                                    color: '#e5e5e5',
+                                    formatter: '{b}: {c}'
+                                }
+                            }
+                        ]
+                    };
+                    
+                    chart.setOption(option);
+                }
+            } catch (error) {
+                console.error('加载图表数据失败:', error);
+            }
+        }
+        
+        // 布局按钮
+        document.getElementById('layout-btn').addEventListener('click', () => {
+            const layouts = ['cose', 'circle', 'grid'];
+            const currentIndex = layouts.indexOf(currentLayout);
+            currentLayout = layouts[(currentIndex + 1) % layouts.length];
+            cy.layout({ name: currentLayout }).run();
+        });
+        
+        // 刷新按钮
+        document.getElementById('refresh-graph-btn').addEventListener('click', loadGraphData);
+        document.getElementById('refresh-chart-btn').addEventListener('click', loadChartData);
+        
+        // 问答功能
+        document.getElementById('send-btn').addEventListener('click', sendMessage);
+        document.getElementById('chat-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // 模拟回复（可以连接到后端API）
+            setTimeout(() => {
+                const reply = generateReply(message);
+                addMessage(reply, 'bot');
+            }, 500);
+        }
+        
+        function addMessage(text, type) {
+            const messages = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            msgDiv.textContent = text;
+            messages.appendChild(msgDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+        
+        function generateReply(message) {
+            const lower = message.toLowerCase();
+            if (lower.includes('你好') || lower.includes('hello')) {
+                return '您好！我是智能问答助手。我可以帮助您分析知识图谱数据。';
+            } else if (lower.includes('节点') || lower.includes('node')) {
+                return '节点是知识图谱中的实体，代表具体的事物或概念。';
+            } else if (lower.includes('关系') || lower.includes('relationship')) {
+                return '关系连接两个节点，表示它们之间的关联。';
+            } else {
+                return '我理解您的问题。您可以问我关于知识图谱的问题，我会尽力回答。';
+            }
+        }
+        
+        // 聊天窗口折叠
+        document.getElementById('chat-toggle').addEventListener('click', () => {
+            const container = document.getElementById('chat-container');
+            container.classList.toggle('collapsed');
+            const btn = document.getElementById('chat-toggle');
+            btn.textContent = container.classList.contains('collapsed') ? '+' : '−';
+        });
+        
+        // 等待库加载完成
+        function waitForLibraries(callback, maxAttempts = 50, attempt = 0) {
+            if (typeof echarts !== 'undefined' && typeof cytoscape !== 'undefined') {
+                console.log('所有库已加载');
+                callback();
+            } else if (attempt < maxAttempts) {
+                console.log(`等待库加载... (${attempt + 1}/${maxAttempts})`);
+                setTimeout(() => waitForLibraries(callback, maxAttempts, attempt + 1), 100);
+            } else {
+                console.error('库加载超时');
+                if (typeof echarts === 'undefined') {
+                    document.getElementById('chart-container').innerHTML = 
+                        '<div class="loading">ECharts 加载超时，请检查网络</div>';
+                }
+                if (typeof cytoscape === 'undefined') {
+                    document.getElementById('cy').innerHTML = 
+                        '<div class="loading">Cytoscape 加载超时，请检查网络</div>';
+                }
+                // 即使库未加载，也尝试初始化（可能部分功能可用）
+                callback();
+            }
+        }
+        
+        // 页面加载时检查登录状态
+        checkLogin().then(loggedIn => {
+            if (loggedIn) {
+                console.log('登录成功，等待库加载...');
+                // 等待库加载完成后再初始化
+                waitForLibraries(() => {
+                    console.log('开始初始化组件');
+                    setTimeout(() => {
+                        initChart();
+                        initGraph();
+                        loadGraphData();
+                    }, 100);
+                });
+            }
+        });
+        
+        // 窗口大小变化时调整图表
+        window.addEventListener('resize', () => {
+            if (chart) {
+                chart.resize();
+            }
+            if (cy) {
+                cy.resize();
+            }
+        });
+        
+        // 添加全局调试函数
+        window.debugGraph = () => {
+            console.log('=== 调试信息 ===');
+            console.log('会话token:', sessionToken);
+            console.log('图谱对象:', cy);
+            console.log('图谱元素数:', cy ? cy.elements().length : 0);
+            loadGraphData();
+        };
+    </script>
+</body>
+</html>
+

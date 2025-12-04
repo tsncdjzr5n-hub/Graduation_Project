@@ -1,0 +1,4 @@
+# CloudCompare批处理
+OPEN D:\zjj\vscode\Graduation_Project\las-cloud\gate.las
+SEGMENT 8 10
+SAVE_CLOUDS

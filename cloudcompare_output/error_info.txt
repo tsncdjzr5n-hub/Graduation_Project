@@ -1,0 +1,87 @@
+命令: C:\Program Files\CloudCompare\CloudCompare.exe -SILENT -NO_TIMESTAMP -O D:\zjj\vscode\Graduation_Project\las-cloud\gate.las -AUTO_SAVE OFF -SOR 6 1.0 -LABEL_CONNECTED_COMPONENTS 8 10 -SAVE_CLOUDS FILE D:\zjj\vscode\Graduation_Project\cloudcompare_output\clustered_result.bin
+返回码: 1
+标准输出:
+[11:27:04] [ccColorScalesManager] Found 0 custom scale(s) in persistent settings
+[11:27:04] [Plugin] Searching: C:/Program Files/CloudCompare/plugins
+[11:27:04] [MeshIO] Using Assimp 5.4 (10df90ec-HEAD)
+[11:27:04] 	Plugin found: Mesh I/O (MeshIO.dll)
+[11:27:04] 	Plugin found: 3DMASC (Q3DMASC_PLUGIN.dll)
+[11:27:04] 	Plugin found: Additional I/O (QADDITIONAL_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: Animation (QANIMATION_PLUGIN.dll)
+[11:27:04] 	Plugin found: AutoSeg (QAUTO_SEG_PLUGIN.dll)
+[11:27:04] 	Plugin found: CEA Virtual Broom (QBROOM_PLUGIN.dll)
+[11:27:04] 	Plugin found: CANUPO (QCANUPO_PLUGIN.dll)
+[11:27:04] 	Plugin found: Cloud layers (QCLOUDLAYERS_PLUGIN.dll)
+[11:27:04] 	Plugin found: Colorimetric Segmenter (QCOLORIMETRIC_SEGMENTER_PLUGIN.dll)
+[11:27:04] 	Plugin found: Compass (QCOMPASS_PLUGIN.dll)
+[11:27:04] 	Plugin found: Core I/O (QCORE_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: Cork (QCORK_PLUGIN.dll)
+[11:27:04] 	Plugin found: CSF Filter (QCSF_PLUGIN.dll)
+[11:27:04] 	Plugin found: CSV Matrix I/O (QCSV_MATRIX_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: DP (QDOT_PRODUCT_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: Draco (QDRACO_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: E57 (QE57_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: EDL Shader (QEDL_GL_PLUGIN.dll)
+[11:27:04] 	Plugin found: ELlipser (QELLIPSER_PLUGIN.dll)
+[11:27:04] 	Plugin found: Facet/fracture detection (QFACETS_PLUGIN.dll)
+[11:27:04] 	Plugin found: FBX (QFBX_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: Hough Normals Computation (QHOUGH_NORMALS_PLUGIN.dll)
+[11:27:04] 	Plugin found: Hidden Point Removal (QHPR_PLUGIN.dll)
+[11:27:04] 	Plugin found: Json RPC (Standard Plugin) (QJSON_RPC_PLUGIN.dll)
+[11:27:04] 	Plugin found: LAS (I/O Plugin) (QLAS_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: M3C2 Distance (QM3C2_PLUGIN.dll)
+[11:27:04] 	Plugin found: ManualSeg (QMANUAL_SEG_PLUGIN.dll)
+[11:27:04] 	Plugin found: Mesh Boolean (QMESH_BOOLEAN_PLUGIN.dll)
+[11:27:04] 	Plugin found: MPlane (QMPLANE_PLUGIN.dll)
+[11:27:04] 	Plugin found: PCD file I/O (QPCL_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: PCL wrapper (QPCL_PLUGIN.dll)
+[11:27:04] 	Plugin found: PCV / ShadeVis (QPCV_PLUGIN.dll)
+[11:27:04] 	Plugin found: Photoscan I/O (QPHOTOSCAN_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: PoissonRecon (QPOISSON_RECON_PLUGIN.dll)
+[11:27:04] 	Plugin found: RANSAC Shape Detection (QRANSAC_SD_PLUGIN.dll)
+[11:27:04] 	Plugin found: RDB2 (I/O Plugin) (QRDB_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: Riegl RDB I/O (QRIEGL_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: Surface of Revolution Analysis (QSRA_PLUGIN.dll)
+[11:27:04] 	Plugin found: SSAO Shader (QSSAO_GL_PLUGIN.dll)
+[11:27:04] 	Plugin found: Step file loader (I/O plugin) (QSTEP_IO_PLUGIN.dll)
+[11:27:04] 	Plugin found: TreeIso (QTREEISO_PLUGIN.dll)
+[11:27:04] [Plugin] Searching: C:/Users/ZhaoYan/AppData/Roaming/CCCorp/CloudCompare/plugins
+[11:27:04] [Plugin] Searching: C:/ProgramData/CCCorp/CloudCompare/plugins
+[11:27:04] [Plugin] Searching: C:/Program Files/CloudCompare/data/plugins
+[11:27:04] [Plugin] Searching: C:/Program Files/CloudCompare/data/CCCorp/CloudCompare/plugins
+[11:27:04] [Plugin][Mesh I/O] New file extensions registered: DAE GLTF IFC
+[11:27:04] [Plugin][Additional I/O] New file extensions registered: ICM OUT PN POLY POV PV SOI SX
+[11:27:04] [Plugin][Core I/O] New file extensions registered:  GEOREF MA OBJ OFF PDMS PTX SBF STL VTK
+[11:27:04] [Plugin][CSV Matrix I/O] New file extensions registered: CSV
+[11:27:04] [Plugin][DP] New file extensions registered: DP
+[11:27:04] [Plugin][Draco] New file extensions registered: DRC
+[11:27:04] [Plugin][E57] New file extensions registered: E57
+[11:27:04] [Plugin][FBX] New file extensions registered: FBX
+[11:27:04] [Plugin][LAS (I/O Plugin)] New file extensions registered: LAS
+[11:27:04] [Plugin][PCD file I/O] New file extensions registered: PCD
+[11:27:04] [Plugin][Photoscan I/O] New file extensions registered: PSZ
+[11:27:04] [Plugin][RDB2 (I/O Plugin)] New file extensions registered: RDB2
+[11:27:04] [Plugin][Riegl RDB I/O] New file extensions registered: RDS
+[11:27:04] [Plugin][Step file loader (I/O plugin)] New file extensions registered: STEP
+[11:27:04] [Global Shift] Max abs. coord = 1e+04 / max abs. diag = 1e+06
+[11:27:04] [NO TIMESTAMP]
+[11:27:04] [NO TIMESTAMP] finished in 0.00 s.
+[11:27:04] [LOAD]
+[11:27:04] Opening file: 'D:\zjj\vscode\Graduation_Project\las-cloud\gate.las'
+[11:27:04] [LAS] Extra Bytes: Name: 'Scan Angle Rank', Type: f32 -> Size 4, Offset 0
+[11:27:04] [LAS] Extra Bytes: Name: 'Confidence', Type: f32 -> Size 4, Offset 4
+[11:27:04] [LAS] Time SF has been shifted to prevent a loss of accuracy (433040000.00)
+[11:27:04] [LAS] File loaded in 0m0s14ms
+[11:27:04] [I/O] File 'D:\zjj\vscode\Graduation_Project\las-cloud\gate.las' loaded successfully
+[11:27:04] Found one cloud with 97651 points
+[11:27:04] [LOAD] finished in 0.02 s.
+[11:27:04] [AUTO SAVE STATE]
+[11:27:04] Auto-save is disabled
+[11:27:04] [AUTO SAVE STATE] finished in 0.00 s.
+[11:27:04] [S.O.R. FILTER]
+[11:27:04] [S.O.R. FILTER] finished in 0.05 s.
+[11:27:04] Unknown or misplaced command: '-LABEL_CONNECTED_COMPONENTS'
+[11:27:04] Processed finished in 0.06 s.
+
+错误输出:
+

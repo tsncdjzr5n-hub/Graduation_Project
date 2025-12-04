@@ -1,0 +1,2 @@
+# CloudCompare脚本 - 仅打开文件
+OPEN D:\zjj\vscode\Graduation_Project\las-cloud\gate.las

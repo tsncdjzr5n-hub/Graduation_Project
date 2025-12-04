@@ -54,7 +54,7 @@ class ExcelToNeo4jImporter:
                 
                 # 查找ID列
                 id_column = None
-                possible_id_columns = ['id', 'ID', 'Id', '节点', 'name', '名称', 'title', '标题', '节点名称', '节点ID']
+                possible_id_columns = ['Global_id','id', 'ID', 'Id', '节点', 'Name','name', '名称', 'title', '标题', '节点名称', '节点ID']
                 for col in possible_id_columns:
                     if col in df_nodes.columns:
                         id_column = col

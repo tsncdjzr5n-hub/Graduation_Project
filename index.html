@@ -102,6 +102,145 @@
             margin-top: 8px;
             display: none;
         }
+
+
+        .file-upload-container {
+            position: fixed;
+            bottom: 60px;
+            left: 16px;
+            z-index: 999;
+        }
+
+        /* 文件上传区域 */
+        .file-upload-container {
+            position: fixed;
+            bottom: 60px; /* 高于聊天窗口 */
+            left: 16px;
+            width: 350px;
+            z-index: 999;
+        }
+
+        .upload-window {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .upload-area {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .upload-content {
+            border: 2px dashed #333;
+            border-radius: 8px;
+            padding: 30px 20px;
+            transition: border-color 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-content:hover {
+            border-color: #666;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .upload-text {
+            color: #999;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .upload-btn {
+            padding: 10px 20px;
+            background: #fff;
+            color: #0a0a0a;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: #e5e5e5;
+        }
+
+        .parameter-controls {
+            margin-bottom: 20px;
+        }
+
+        .param-group {
+            margin-bottom: 15px;
+        }
+
+        .param-group label {
+            display: block;
+            color: #e5e5e5;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .param-group input {
+            width: 100%;
+            padding: 8px 12px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #e5e5e5;
+            font-size: 14px;
+        }
+
+        .process-btn {
+            width: 100%;
+            padding: 12px;
+            background: #007acc;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .process-btn:hover {
+            background: #006bb3;
+        }
+
+        .process-btn:disabled {
+            background: #333;
+            cursor: not-allowed;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #007acc;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .status-message {
+            color: #999;
+            font-size: 13px;
+            text-align: center;
+            min-height: 18px;
+        }
         
         /* 顶部导航栏 */
         .header {
@@ -434,7 +573,53 @@
                 </div>
             </div>
         </div>
-        
+
+        <!-- 文件上传窗口（左下方） -->
+        <div class="file-upload-container">
+            <div class="upload-window" style="width: 350px;">
+                <div class="window-header">
+                    <div class="window-title">点云文件处理</div>
+                </div>
+                <div class="window-body" style="padding: 15px;">
+                    <div class="upload-content" id="upload-area">
+                        <div class="upload-content">
+                        <div class="upload-icon" style="font-size:36px; margin-bottom: 10px;">📁</div>
+                        <div class="upload-text" style="margin-bottom: 15px; font-size: 13px; color: #999;">请选择一个文件
+                        </div>
+                        <input type="file" id="file-input" accept=".las" style="display: none;">
+                    <button class="control-btn" id="select-file-btn" style="margin-bottom: 15px;">选择文件</button>
+                    <div id="file-name" style="font-size: 12px; color: #999; margin-bottom: 15px; min-height: 18px;"></div>
+                </div>
+            </div>
+            
+            <div class="parameter-controls">
+                <div class="param-group" style="margin-bottom: 12px;">
+                    <label for="threshold" style="display: block; margin-bottom: 5px; font-size: 12px;">聚类阈值:</label>
+                    <input type="number" id="threshold" value="2.3" step="0.1" min="0.1" max="10" 
+                           style="width: 100%; padding: 6px; background: #0a0a0a; border: 1px solid #333; border-radius: 4px; color: #e5e5e5;">
+                </div>
+                <div class="param-group" style="margin-bottom: 12px;">
+                    <label for="branching-factor" style="display: block; margin-bottom: 5px; font-size: 12px;">分支因子:</label>
+                    <input type="number" id="branching-factor" value="50" min="10" max="100" 
+                           style="width: 100%; padding: 6px; background: #0a0a0a; border: 1px solid #333; border-radius: 4px; color: #e5e5e5;">
+                </div>
+                <div class="param-group" style="margin-bottom: 15px;">
+                    <label for="min-points" style="display: block; margin-bottom: 5px; font-size: 12px;">最小点数:</label>
+                    <input type="number" id="min-points" value="500" min="10" max="5000" 
+                           style="width: 100%; padding: 6px; background: #0a0a0a; border: 1px solid #333; border-radius: 4px; color: #e5e5e5;">
+                </div>
+            </div>
+            
+            <button class="control-btn" id="process-btn" style="width: 100%; margin-bottom: 10px;">开始处理</button>
+            
+            <div class="progress-bar" id="progress-bar" style="width: 100%; height: 6px; background: #333; border-radius: 3px; margin-bottom: 10px; display: none;">
+                <div class="progress-fill" id="progress-fill" style="height: 100%; background: #007acc; width: 0%; border-radius: 3px; transition: width 0.3s;"></div>
+            </div>
+            
+            <div class="status-message" id="status-message" style="font-size: 12px; color: #999; text-align: center; min-height: 18px;"></div>
+        </div>
+    </div>
+</div>
         <!-- 问答窗口（下方长条形） -->
         <div class="chat-container" id="chat-container">
             <div class="chat-header">
@@ -620,6 +805,155 @@
             localStorage.removeItem('session_token');
             showLogin();
         });
+
+
+        
+        // 文件上传功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('file-input');
+            const selectFileBtn = document.getElementById('select-file-btn');
+            const processingControls = document.getElementById('processing-controls');
+            const processBtn = document.getElementById('process-btn');
+            const statusMessage = document.getElementById('status-message');
+            const progressBar = document.getElementById('progress-bar');
+            const progressFill = document.getElementById('progress-fill');
+    
+            let selectedFile = null;
+    
+            // 点击选择文件按钮
+            selectFileBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+    
+            // 文件选择事件
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    selectedFile = e.target.files[0];
+                    if (selectedFile.name.toLowerCase().endsWith('.las')) {
+                        showProcessingControls();
+                        updateStatus(`已选择文件: ${selectedFile.name}`);
+                    } else {
+                        updateStatus('请选择.LAS格式的文件', 'error');
+                    }
+                }
+            });
+    
+            // 拖拽上传功能
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#007acc';
+            });
+    
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#333';
+            });
+    
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#333';
+        
+                if (e.dataTransfer.files.length > 0) {
+                    const file = e.dataTransfer.files[0];
+                    if (file.name.toLowerCase().endsWith('.las')) {
+                        selectedFile = file;
+                        showProcessingControls();
+                        updateStatus(`已选择文件: ${selectedFile.name}`);
+                    } else {
+                        updateStatus('请选择.LAS格式的文件', 'error');
+                    }
+                }
+            });
+    
+            // 点击上传区域选择文件
+            uploadArea.addEventListener('click', () => {
+                if (processingControls.style.display === 'none') {
+                    fileInput.click();
+                }
+            });
+    
+            // 开始处理按钮
+            processBtn.addEventListener('click', processPointCloud);
+    
+            function showProcessingControls() {
+                document.querySelector('.upload-content').style.display = 'none';
+                processingControls.style.display = 'block';
+            }
+    
+            function updateStatus(message, type = 'info') {
+                statusMessage.textContent = message;
+                statusMessage.style.color = type === 'error' ? '#ff4444' : '#999';
+            }
+    
+            function updateProgress(percent) {
+                progressFill.style.width = `${percent}%`;
+            }
+    
+            async function processPointCloud() {
+                if (!selectedFile) {
+                    updateStatus('请先选择一个文件', 'error');
+                    return;
+                }
+        
+                // 获取参数值
+                const threshold = parseFloat(document.getElementById('threshold').value);
+                const branchingFactor = parseInt(document.getElementById('branching-factor').value);
+                const minPoints = parseInt(document.getElementById('min-points').value);
+        
+                // 验证参数
+                if (isNaN(threshold) || isNaN(branchingFactor) || isNaN(minPoints)) {
+                    updateStatus('请输入有效的参数值', 'error');
+                    return;
+                }
+        
+                // 禁用按钮并显示进度条
+                processBtn.disabled = true;
+                progressBar.style.display = 'block';
+                updateStatus('正在上传文件...');
+                updateProgress(20);
+        
+                try {
+                    // 创建FormData对象
+                    const formData = new FormData();
+                    formData.append('file', selectedFile);
+                    formData.append('threshold', threshold);
+                    formData.append('branching_factor', branchingFactor);
+                    formData.append('min_points', minPoints);
+            
+                    // 发送文件到服务器
+                    const response = await fetch('/api/process-point-cloud', {
+                        method: 'POST',
+                        body: formData
+                    });
+            
+                    updateProgress(60);
+                    updateStatus('正在处理点云数据...');
+            
+                    if (response.ok) {
+                        const result = await response.json();
+                        updateProgress(100);
+                
+                        if (result.success) {
+                            updateStatus(`处理完成！识别到 ${result.cluster_count} 个聚类`, 'success');
+                            // 可以在这里添加进一步的处理，如显示结果链接等
+                        } else {
+                            updateStatus(`处理失败: ${result.message}`, 'error');
+                        }
+                    } else {
+                        throw new Error(`服务器返回错误: ${response.status}`);
+                    }
+                } catch (error) {
+                    console.error('处理文件时出错:', error);
+                    updateStatus(`处理失败: ${error.message}`, 'error');
+                    updateProgress(0);
+                } finally {
+                    processBtn.disabled = false;
+                }
+            }
+        });
+
+        
         
         // 初始化图谱
         function initGraph() {

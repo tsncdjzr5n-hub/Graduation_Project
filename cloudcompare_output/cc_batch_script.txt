@@ -1,0 +1,5 @@
+# CloudCompare批处理脚本
+OPEN D:\zjj\vscode\Graduation_Project\las-cloud\gate.las
+SOR 6 1.0
+SEGMENT 8 10
+SAVE_CLOUDS FILE D:\zjj\vscode\Graduation_Project\cloudcompare_output\batch_result.bin

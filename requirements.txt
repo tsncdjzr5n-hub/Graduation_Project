@@ -42,3 +42,12 @@ tzdata==2025.2
 urllib3==2.5.0
 uvicorn==0.38.0
 openpyxl==3.1.5
+matplotlib==3.7.1
+neo4j>=5.0.0,<7.0.0
+pandas>=2.0.0
+openpyxl>=3.0.0
+fastapi>=0.100.0
+uvicorn[standard]>=0.20.0
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+sklearn
